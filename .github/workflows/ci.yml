@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run fmt:check
+      - run: pnpm run test
+      - run: pnpm run build
+      - name: Verify Vitest example out-of-the-box
+        run: pnpm --filter @example/vitest-app run test
+      - name: Verify Vite example builds
+        run: pnpm --dir examples/vite-app exec vite build

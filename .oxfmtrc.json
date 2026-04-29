@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxfmt/configuration_schema.json",
+  "experimental": false,
+  "lineWidth": 100,
+  "indentWidth": 2,
+  "useTabs": false,
+  "semicolons": "always",
+  "quoteStyle": "single",
+  "jsxQuoteStyle": "double",
+  "trailingComma": "all",
+  "arrowParentheses": "always",
+  "objectWrap": "preserve"
+}

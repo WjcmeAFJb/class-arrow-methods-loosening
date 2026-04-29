@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "perf": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "style": "error",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "rules": {
+    "no-console": "off",
+    "no-undef": "off",
+    "no-magic-numbers": "off",
+    "max-lines-per-function": "off",
+    "max-params": "off",
+    "max-lines": "off",
+    "max-depth": "off",
+    "max-nested-callbacks": "off",
+    "max-statements": "off",
+    "complexity": "off",
+    "id-length": "off",
+    "func-style": "off",
+    "no-ternary": "off",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "sort-keys": "off",
+    "sort-imports": "off",
+    "no-duplicate-imports": "off",
+    "capitalized-comments": "off",
+    "no-warning-comments": "off",
+    "prefer-destructuring": "off",
+    "import/no-default-export": "off",
+    "unicorn/no-null": "off",
+    "unicorn/filename-case": "off",
+    "unicorn/no-array-for-each": "off",
+    "unicorn/explicit-length-check": "off",
+    "unicorn/no-useless-undefined": "off",
+    "typescript/no-explicit-any": "off",
+    "typescript/no-non-null-assertion": "off",
+    "typescript/array-type": "off",
+    "typescript/prefer-function-type": "off",
+    "typescript/consistent-type-imports": "off"
+  },
+  "ignorePatterns": [
+    "dist",
+    "node_modules",
+    "examples/**/dist",
+    "examples/**/node_modules",
+    "tests/__snapshots__"
+  ]
+}

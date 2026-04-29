@@ -1,0 +1,10 @@
+packages:
+  - examples/*
+ignoredBuiltDependencies:
+  - oxlint
+  - oxfmt
+  - "@typescript/native-preview"
+onlyBuiltDependencies:
+  - oxlint
+  - oxfmt
+  - "@typescript/native-preview"

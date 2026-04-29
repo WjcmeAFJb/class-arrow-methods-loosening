@@ -1,0 +1,83 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Pack tarball
+        id: pack
+        run: |
+          set -euo pipefail
+          TARBALL=$(pnpm pack --pack-destination .)
+          # pnpm pack prints to stdout in newer versions; if it didn't, find it.
+          if [ -z "${TARBALL}" ] || [ ! -f "${TARBALL}" ]; then
+            TARBALL=$(ls -1 class-arrow-methods-loosening-*.tgz | head -n1)
+          fi
+          echo "tarball=${TARBALL}" >> "$GITHUB_OUTPUT"
+          echo "Built ${TARBALL}"
+
+      - name: Generate release notes
+        id: notes
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          TARBALL="${{ steps.pack.outputs.tarball }}"
+          RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${TARBALL}"
+          {
+            echo "Tag: \`${TAG}\`"
+            echo
+            echo "## Install this release"
+            echo
+            echo '```sh'
+            echo "pnpm add -D ${RELEASE_URL}"
+            echo '```'
+            echo
+            echo "Or, if you prefer the registry build of the same version:"
+            echo
+            echo '```sh'
+            echo "pnpm add -D class-arrow-methods-loosening@${VERSION}"
+            echo '```'
+            echo
+            echo "## SHA-256"
+            echo '```'
+            sha256sum "${TARBALL}"
+            echo '```'
+          } > RELEASE_BODY.md
+          echo "body_path=RELEASE_BODY.md" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          TARBALL="${{ steps.pack.outputs.tarball }}"
+          gh release create "${TAG}" "${TARBALL}" \
+            --title "${TAG}" \
+            --notes-file RELEASE_BODY.md

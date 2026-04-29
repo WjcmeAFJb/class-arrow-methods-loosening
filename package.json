@@ -1,0 +1,92 @@
+{
+  "name": "class-arrow-methods-loosening",
+  "version": "0.1.0",
+  "description": "Babel and Rolldown/Vite plugin that transpiles non-static arrow class fields (`m = () => {}`) into prototype methods plus auto-bound instance properties, so .bind, Object.create and TC39 decorators all keep working.",
+  "keywords": [
+    "arrow-functions",
+    "babel-plugin",
+    "class-fields",
+    "decorators",
+    "mobx",
+    "rolldown-plugin",
+    "tc39",
+    "vite-plugin"
+  ],
+  "license": "MIT",
+  "author": "anthropic_a@daniil.pl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WjcmeAFJb/class-arrow-methods-loosening.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./babel": {
+      "types": "./dist/babel.d.ts",
+      "import": "./dist/babel.js"
+    },
+    "./rolldown": {
+      "types": "./dist/rolldown.d.ts",
+      "import": "./dist/rolldown.js"
+    },
+    "./vite": {
+      "types": "./dist/rolldown.d.ts",
+      "import": "./dist/rolldown.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsgo -p tsconfig.build.json",
+    "typecheck": "tsgo --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "verify": "pnpm run lint && pnpm run typecheck && pnpm run fmt:check && pnpm run test",
+    "prepack": "pnpm run build",
+    "example:vite": "pnpm --filter @example/vite-app run dev",
+    "example:vitest": "pnpm --filter @example/vitest-app run test"
+  },
+  "dependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/plugin-proposal-decorators": "^7.29.0",
+    "@babel/plugin-syntax-decorators": "^7.28.0",
+    "@babel/preset-typescript": "^7.28.5"
+  },
+  "devDependencies": {
+    "@babel/types": "^7.29.0",
+    "@types/babel__core": "^7.20.5",
+    "@types/babel__traverse": "^7.27.0",
+    "@types/node": "^25.0.0",
+    "@typescript/native-preview": "7.0.0-dev.20260429.1",
+    "mobx": "^6.15.0",
+    "oxfmt": "^0.47.0",
+    "oxlint": "^1.62.0",
+    "rolldown": "^1.0.0-rc.18",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.5"
+  },
+  "peerDependencies": {
+    "@babel/core": "^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@babel/core": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "packageManager": "pnpm@10.33.0"
+}

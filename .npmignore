@@ -1,0 +1,16 @@
+src
+tests
+examples
+.github
+.vscode
+.oxlintrc.json
+.oxfmtrc.json
+tsconfig.json
+tsconfig.build.json
+vitest.config.ts
+pnpm-workspace.yaml
+node_modules
+*.log
+*.tgz
+*.tsbuildinfo
+.tsbuildinfo
