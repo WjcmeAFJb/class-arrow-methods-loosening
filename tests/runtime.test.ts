@@ -175,6 +175,33 @@ describe("runtime semantics: prototype + binding", () => {
   });
 });
 
+describe("runtime semantics: bounded marker", () => {
+  it("stamps the prototype method with a non-enumerable Symbol.for marker", () => {
+    const Ctor = compileAndEval<{ prototype: Record<string | symbol, unknown>; new (): unknown }>(
+      `class Foo { bar = () => 1; baz = () => 2; } var __out = Foo;`,
+      "__out",
+    );
+    const marker = Symbol.for("class-arrow-methods-loosening.bounded");
+    const bar = Ctor.prototype["bar"] as (...a: unknown[]) => unknown;
+    const baz = Ctor.prototype["baz"] as (...a: unknown[]) => unknown;
+    expect((bar as unknown as Record<symbol, unknown>)[marker]).toBe(true);
+    expect((baz as unknown as Record<symbol, unknown>)[marker]).toBe(true);
+
+    const desc = Object.getOwnPropertyDescriptor(bar, marker);
+    expect(desc).toBeDefined();
+    expect(desc?.enumerable).toBe(false);
+    expect(desc?.configurable).toBe(true);
+    expect(desc?.writable).toBe(true);
+
+    // Untransformed methods (regular methods, static arrows) must NOT carry the marker.
+    const Plain = compileAndEval<{ prototype: Record<string | symbol, unknown>; new (): unknown }>(
+      `class P { bar() { return 1; } } var __out = P;`,
+      "__out",
+    );
+    expect((Plain.prototype["bar"] as unknown as Record<symbol, unknown>)[marker]).toBeUndefined();
+  });
+});
+
 describe("runtime semantics: ordering relative to other field initializers", () => {
   it("field initializers that reference the arrow method via this still resolve via prototype", () => {
     // y is initialized BEFORE the constructor body runs, so this.bar resolves

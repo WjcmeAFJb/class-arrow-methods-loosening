@@ -12,6 +12,16 @@ export interface PluginOptions {
 
 const PROCESSED_FLAG = Symbol.for("class-arrow-methods-loosening.processed");
 
+/**
+ * Runtime marker stamped onto every prototype method we synthesize from an
+ * arrow class field. Reverse-direction tooling (e.g. a "rehydrate to arrow
+ * fields" pass, or a runtime audit) can read this to tell which prototype
+ * methods used to be bound arrow fields and therefore need their
+ * `this.x = this.x.bind(this)` reinstated. Exported so consumers can look up
+ * the symbol without retyping the key.
+ */
+export const BOUNDED_MARKER = "class-arrow-methods-loosening.bounded";
+
 interface FlaggedNode {
   [PROCESSED_FLAG]?: true;
 }
@@ -61,8 +71,18 @@ export default function classArrowMethodsLoosening(
 
         const isDerived = node.superClass !== null && node.superClass !== undefined;
         const bindings: BabelTypes.ExpressionStatement[] = [];
+        const transformedKeys: (
+          | BabelTypes.Identifier
+          | BabelTypes.StringLiteral
+          | BabelTypes.NumericLiteral
+        )[] = [];
 
         for (const fieldPath of fieldsToTransform) {
+          const key = fieldPath.node.key as
+            | BabelTypes.Identifier
+            | BabelTypes.StringLiteral
+            | BabelTypes.NumericLiteral;
+          transformedKeys.push(t.cloneNode(key, true));
           bindings.push(transformField(fieldPath, t));
         }
 
@@ -76,6 +96,8 @@ export default function classArrowMethodsLoosening(
         } else {
           insertBindingsIntoExistingConstructor(ctorPath, bindings, isDerived, t);
         }
+
+        appendBoundedMarkerStaticBlock(classBody, transformedKeys, t);
 
         flagged[PROCESSED_FLAG] = true;
       },
@@ -211,6 +233,57 @@ function insertBindingsIntoExistingConstructor(
   } else {
     stmts.splice(idx + 1, 0, ...bindings);
   }
+}
+
+function appendBoundedMarkerStaticBlock(
+  classBody: NodePath<BabelTypes.ClassBody>,
+  keys: (BabelTypes.Identifier | BabelTypes.StringLiteral | BabelTypes.NumericLiteral)[],
+  t: typeof BabelTypes,
+): void {
+  if (keys.length === 0) {
+    return;
+  }
+
+  // Emits, at class definition time:
+  //   static {
+  //     const __k = Symbol.for("class-arrow-methods-loosening.bounded");
+  //     Object.defineProperty(this.prototype.foo, __k, { value: true, configurable: true, writable: true });
+  //     ...
+  //   }
+  // `this` inside a static block is the class itself, so this works for both
+  // class declarations and anonymous class expressions.
+  const keyId = t.identifier("__k");
+  const symbolForCall = t.callExpression(
+    t.memberExpression(t.identifier("Symbol"), t.identifier("for")),
+    [t.stringLiteral(BOUNDED_MARKER)],
+  );
+  const stmts: BabelTypes.Statement[] = [
+    t.variableDeclaration("const", [t.variableDeclarator(keyId, symbolForCall)]),
+  ];
+
+  for (const key of keys) {
+    const useComputed = t.isStringLiteral(key) || t.isNumericLiteral(key);
+    const protoMethodRef = t.memberExpression(
+      t.memberExpression(t.thisExpression(), t.identifier("prototype")),
+      t.cloneNode(key, true),
+      useComputed,
+    );
+    const descriptor = t.objectExpression([
+      t.objectProperty(t.identifier("value"), t.booleanLiteral(true)),
+      t.objectProperty(t.identifier("configurable"), t.booleanLiteral(true)),
+      t.objectProperty(t.identifier("writable"), t.booleanLiteral(true)),
+    ]);
+    stmts.push(
+      t.expressionStatement(
+        t.callExpression(
+          t.memberExpression(t.identifier("Object"), t.identifier("defineProperty")),
+          [protoMethodRef, t.cloneNode(keyId, true), descriptor],
+        ),
+      ),
+    );
+  }
+
+  classBody.pushContainer("body", t.staticBlock(stmts));
 }
 
 function insertSynthesizedConstructor(

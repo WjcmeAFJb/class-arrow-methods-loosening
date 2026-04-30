@@ -108,6 +108,32 @@ describe("basic transform", () => {
   });
 });
 
+describe("bounded marker on prototype methods", () => {
+  it("appends a static block that stamps each transformed method with the bounded marker", () => {
+    const code = `class Foo { bar = () => 1; baz = () => 2; }`;
+    const out = transform(code);
+    expect(out).toMatch(/static\s*\{/);
+    expect(out).toContain('Symbol.for("class-arrow-methods-loosening.bounded")');
+    expect(out).toMatch(/Object\.defineProperty\(\s*this\.prototype\.bar\s*,/);
+    expect(out).toMatch(/Object\.defineProperty\(\s*this\.prototype\.baz\s*,/);
+    // Marker descriptor is non-enumerable (we don't set enumerable: true).
+    expect(out).not.toMatch(/enumerable\s*:\s*true/);
+  });
+
+  it("uses computed access for string-literal keys in the marker block", () => {
+    const code = `class Foo { 'weird-name' = () => 1; }`;
+    const out = transform(code);
+    expect(out).toMatch(/Object\.defineProperty\(\s*this\.prototype\['weird-name'\]\s*,/);
+  });
+
+  it("does not emit a static marker block when the class has no transformable fields", () => {
+    const code = `class Foo { bar() { return 1; } }`;
+    const out = transform(code);
+    expect(out).not.toContain("class-arrow-methods-loosening.bounded");
+    expect(out).not.toMatch(/static\s*\{/);
+  });
+});
+
 describe("skipped (unaffected) cases", () => {
   it("leaves static arrow fields alone", () => {
     const code = `class Foo { static bar = () => 1; }`;
