@@ -52,8 +52,10 @@ one.
 
 ## Install
 
+Install the prebuilt tarball directly from the GitHub release:
+
 ```sh
-pnpm add -D class-arrow-methods-loosening
+pnpm add -D https://github.com/WjcmeAFJb/class-arrow-methods-loosening/releases/download/v0.2.0/class-arrow-methods-loosening-0.2.0.tgz
 ```
 
 ## Use with Vite

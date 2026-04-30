@@ -1,6 +1,6 @@
 {
   "name": "class-arrow-methods-loosening",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Babel and Rolldown/Vite plugin that transpiles non-static arrow class fields (`m = () => {}`) into prototype methods plus auto-bound instance properties, so .bind, Object.create and TC39 decorators all keep working.",
   "keywords": [
     "arrow-functions",
